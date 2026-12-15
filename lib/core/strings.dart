@@ -253,7 +253,7 @@ const Map<String, Map<String, String>> kStrings = {
     'noRanks': 'No marks yet.',
     'papers': 'Papers & marks',
     'noPapers': 'No papers yet.',
-    'papersDone': 'Papers done',
+    'papersDone': 'Papers',
     'average': 'Average',
     'best': 'Best',
     'streak': 'Streak',

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api_client.dart';
@@ -10,13 +11,15 @@ import 'strings.dart';
 
 /// Signed-in session, current profile and language. One instance for the whole app.
 class AppState extends ChangeNotifier {
-  AppState({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
+  AppState({FlutterSecureStorage? storage, this.httpClient}) : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
+  /// Only set in tests and the screenshot run; the app uses a normal client.
+  final http.Client? httpClient;
   static const _tokenKey = 'hm_session_token';
   static const _langKey = 'hm_lang';
 
-  late final ApiClient api = ApiClient(onUnauthorized: _onUnauthorized);
+  late final ApiClient api = ApiClient(client: httpClient, onUnauthorized: _onUnauthorized);
 
   String lang = 'si';
   Profile? profile;

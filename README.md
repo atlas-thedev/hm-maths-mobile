@@ -20,6 +20,17 @@ No web views: every screen is built in Flutter.
 
 Not in the app (use the website): registration, payments / bank slips, the shop, structured-exam uploads.
 
+## Screenshots
+
+Rendered with sample data (`flutter test --update-goldens screenshots/app_screens_test.dart`), not real students.
+
+| | | |
+|---|---|---|
+| ![Sign in](screenshots/out/01-sign-in.png) | ![Home](screenshots/out/02-home.png) | ![Classes](screenshots/out/03-classes.png) |
+| ![Lessons](screenshots/out/04-class-lessons.png) | ![Exams](screenshots/out/05-exams.png) | ![Papers](screenshots/out/06-papers.png) |
+| ![Exam](screenshots/out/07-exam.png) | ![Result](screenshots/out/08-result.png) | ![Leaderboard](screenshots/out/09-leaderboard.png) |
+| ![Notifications](screenshots/out/10-notifications.png) | ![Profile](screenshots/out/11-profile.png) | |
+
 ## The website needs one new file
 
 Students can only sign in once the website has the student sign-in route. See [`backend/README.md`](backend/README.md):

@@ -541,6 +541,17 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
     return Scaffold(
       appBar: AppBar(),
       body: Stack(children: [
+        // Behind the content, so the falling confetti never hides the score.
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConfettiWidget(
+            confettiController: _confetti,
+            blastDirectionality: BlastDirectionality.explosive,
+            numberOfParticles: 22,
+            gravity: 0.25,
+            colors: const [HM.primary, Color(0xFF60A5FA), Color(0xFF93C5FD), HM.sun, Colors.white],
+          ),
+        ),
         ListView(
           padding: const EdgeInsets.fromLTRB(24, 10, 24, 40),
           children: [
@@ -567,16 +578,6 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(exam: widget.exam))),
             ),
           ].staggered(stepMs: 80),
-        ),
-        Align(
-          alignment: Alignment.topCenter,
-          child: ConfettiWidget(
-            confettiController: _confetti,
-            blastDirectionality: BlastDirectionality.explosive,
-            numberOfParticles: 22,
-            gravity: 0.25,
-            colors: const [HM.primary, Color(0xFF60A5FA), Color(0xFF93C5FD), HM.sun, Colors.white],
-          ),
         ),
       ]),
     );

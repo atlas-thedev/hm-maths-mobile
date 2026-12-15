@@ -126,7 +126,8 @@ class AppCard extends StatelessWidget {
         boxShadow: HM.softShadow(),
         border: Border.all(color: border ?? HM.line, width: border == null ? 1 : 1.6),
       ),
-      child: child,
+      // Own transparent Material so list tiles and ink ripples inside the card show up.
+      child: Material(type: MaterialType.transparency, child: child),
     );
     return onTap == null ? card : Pressable(onTap: onTap, scale: 0.985, child: card);
   }
@@ -164,7 +165,12 @@ class Pill extends StatelessWidget {
       decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 4)],
-        Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+        Flexible(
+          child: Text(text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+        ),
       ]),
     );
   }
