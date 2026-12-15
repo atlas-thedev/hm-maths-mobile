@@ -54,35 +54,50 @@ class ProfileScreen extends StatelessWidget {
       child: RefreshIndicator(
         onRefresh: () => app.refreshProfile().catchError((_) {}),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 130),
           children: [
             Text(app.t('profile'), style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 20),
-            Row(children: [
-              Hero(
-                tag: 'avatar',
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(gradient: HM.heroGradient, shape: BoxShape.circle),
-                  child: Text(initials.isEmpty ? 'HM' : initials, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 22)),
+            const SizedBox(height: 18),
+            Container(
+              height: 200,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: HM.lime, borderRadius: BorderRadius.circular(32)),
+              child: Stack(children: [
+                const Positioned(right: -40, bottom: -50, child: Opacity(opacity: 0.35, child: MathArt(size: 210))),
+                Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Hero(
+                        tag: 'avatar',
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(color: HM.onLime, shape: BoxShape.circle),
+                          child: Text(initials.isEmpty ? 'HM' : initials, style: const TextStyle(color: HM.lime, fontWeight: FontWeight.w700, fontSize: 22)),
+                        ),
+                      ),
+                      const Spacer(),
+                      if (p.alYear != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(color: HM.onLime, borderRadius: BorderRadius.circular(30)),
+                          child: Text(app.t('batch', {'year': p.alYear}), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                        ),
+                    ]),
+                    const Spacer(),
+                    Text(p.fullName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: HM.onLime, fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.8)),
+                    if ((p.studentId ?? '').isNotEmpty)
+                      Text('ID ${p.studentId}', style: TextStyle(color: HM.onLime.withValues(alpha: 0.65), fontSize: 15, fontWeight: FontWeight.w600)),
+                  ]),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(p.fullName, style: Theme.of(context).textTheme.titleLarge),
-                  if (p.alYear != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Pill(app.t('batch', {'year': p.alYear}), icon: Icons.school_outlined),
-                    ),
-                ]),
-              ),
-            ]),
-            const SizedBox(height: 22),
+              ]),
+            ),
+            const SizedBox(height: 16),
             AppCard(
+              radius: 28,
               padding: EdgeInsets.zero,
               child: Column(children: [
                 for (var i = 0; i < rows.length; i++) ...[
@@ -101,12 +116,13 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             AppCard(
+              radius: 28,
               padding: EdgeInsets.zero,
               child: Column(children: [
                 ListTile(
                   leading: const Icon(Icons.translate_rounded, color: HM.muted),
                   title: Text(app.t('language'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-                  trailing: const LanguageToggle(),
+                  trailing: const LanguageToggle(onDark: true),
                 ),
                 const Divider(indent: 52),
                 ListTile(
@@ -134,7 +150,7 @@ class ProfileScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 22),
-            AppButton(label: app.t('logout'), icon: Icons.logout_rounded, color: HM.danger, outlined: true, onTap: () => _logout(context)),
+            AppButton(label: app.t('logout'), icon: Icons.logout_rounded, color: HM.surface, onTap: () => _logout(context)),
             const SizedBox(height: 18),
             const Center(child: Text('HM Maths · v1.0.0', style: TextStyle(color: HM.subtle, fontSize: 12.5))),
           ].staggered(),

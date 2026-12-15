@@ -69,7 +69,7 @@ class _ExamIntroScreenState extends State<ExamIntroScreen> {
       action = AppButton(
         label: app.t('seeResult'),
         icon: Icons.emoji_events_rounded,
-        color: HM.success,
+        light: true,
         onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => ExamReviewScreen(exam: exam))),
       );
     } else if (!exam.isMcq) {
@@ -83,62 +83,123 @@ class _ExamIntroScreenState extends State<ExamIntroScreen> {
         ),
       ]);
     } else if (!item.started && exam.notOpenYet) {
-      action = AppButton(label: app.t('notOpenYet'), icon: Icons.lock_clock_rounded, color: HM.muted);
+      action = AppButton(label: app.t('notOpenYet'), icon: Icons.lock_clock_rounded, color: HM.surface2);
     } else if (!item.started && exam.isClosed) {
-      action = AppButton(label: app.t('closed'), icon: Icons.lock_rounded, color: HM.muted);
+      action = AppButton(label: app.t('closed'), icon: Icons.lock_rounded, color: HM.surface2);
     } else {
       action = AppButton(
         label: item.started ? app.t('continueExam') : app.t('startExam'),
         icon: Icons.play_arrow_rounded,
+        color: HM.lime,
         loading: _loading,
         onTap: _start,
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
-        children: [
-          Center(child: IconBadge(icon: exam.isMcq ? Icons.quiz_outlined : Icons.edit_note_rounded, color: HM.primary, size: 68)),
-          const SizedBox(height: 16),
-          Text(exam.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
-          if ((exam.classTitle ?? '').isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(exam.classTitle!, textAlign: TextAlign.center, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500)),
-            ),
-          const SizedBox(height: 14),
-          Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-            if (exam.isMcq && exam.totalQuestions > 0) Pill(app.t('questions', {'n': exam.totalQuestions}), color: HM.violet),
-            if (exam.durationMinutes > 0) Pill(app.t('minutes', {'n': exam.durationMinutes}), color: HM.teal, icon: Icons.timer_rounded),
-          ]),
-          if ((exam.description ?? '').isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(exam.description!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: HM.body, height: 1.45)),
-          ],
-          if (exam.isMcq && !item.finished) ...[
-            const SizedBox(height: 22),
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(app.t('examRulesTitle'), style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 12),
-                for (final (icon, text) in rules)
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            LightHeader(
+              title: app.t('exams'),
+              child: Container(
+                height: 210,
+                width: double.infinity,
+                decoration: BoxDecoration(color: HM.primary, borderRadius: BorderRadius.circular(28)),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(children: [
+                  const Positioned(right: -30, top: -20, child: MathArt(size: 200)),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(icon, size: 20, color: HM.primary),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(text, style: const TextStyle(fontSize: 14.5, height: 1.4, color: HM.body))),
+                    padding: const EdgeInsets.all(20),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                          child: Icon(exam.isMcq ? Icons.quiz_outlined : Icons.edit_note_rounded, color: HM.primary, size: 22),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(exam.classTitle ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 14)),
+                        ),
+                      ]),
+                      const Spacer(),
+                      Text(exam.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15, letterSpacing: -0.8)),
+                      const SizedBox(height: 12),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        if (exam.isMcq && exam.totalQuestions > 0) _HeroChip(icon: Icons.format_list_numbered_rounded, label: app.t('questions', {'n': exam.totalQuestions})),
+                        if (exam.durationMinutes > 0) _HeroChip(icon: Icons.timer_outlined, label: app.t('minutes', {'n': exam.durationMinutes})),
+                      ]),
                     ]),
                   ),
-              ]),
+                ]),
+              ),
             ),
-          ],
-          const SizedBox(height: 26),
-          action,
-        ].staggered(stepMs: 70),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if ((exam.description ?? '').isNotEmpty) ...[
+                  Text(exam.description!, style: const TextStyle(fontSize: 15.5, color: HM.body, height: 1.5)),
+                  const SizedBox(height: 20),
+                ],
+                if (exam.isMcq && !item.finished) ...[
+                  Text(app.t('examRulesTitle'), style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  for (final (i, (icon, text)) in rules.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: AppCard(
+                        radius: 24,
+                        padding: const EdgeInsets.all(16),
+                        child: Row(children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(color: i == 0 ? HM.lime : HM.surface2, shape: BoxShape.circle),
+                            child: Icon(icon, size: 21, color: i == 0 ? HM.onLime : HM.ink),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(child: Text(text, style: const TextStyle(fontSize: 14.5, height: 1.4, color: HM.body))),
+                        ]),
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 18),
+                action,
+              ].staggered(stepMs: 60),
+            ),
+          ),
+        ],
       ),
+    ),
+    );
+  }
+}
+
+class _HeroChip extends StatelessWidget {
+  const _HeroChip({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(30)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 16, color: Colors.white),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+      ]),
     );
   }
 }
@@ -253,7 +314,7 @@ class _ExamRunnerScreenState extends State<ExamRunnerScreen> {
             Text(app.t('unanswered', {'n': missing}), textAlign: TextAlign.center, style: const TextStyle(color: HM.warning, fontWeight: FontWeight.w600, fontSize: 15)),
           ],
           const SizedBox(height: 20),
-          AppButton(label: app.t('yesSubmit'), icon: Icons.send_rounded, color: HM.success, onTap: () => Navigator.pop(ctx, true)),
+          AppButton(label: app.t('yesSubmit'), icon: Icons.send_rounded, color: HM.lime, onTap: () => Navigator.pop(ctx, true)),
           const SizedBox(height: 10),
           AppButton(label: app.t('notYet'), outlined: true, onTap: () => Navigator.pop(ctx, false)),
         ]),
@@ -298,12 +359,12 @@ class _ExamRunnerScreenState extends State<ExamRunnerScreen> {
                   height: 46,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: _answers.containsKey(_qs[i].id) ? HM.primary : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: i == _current ? HM.ink : (_answers.containsKey(_qs[i].id) ? HM.primary : HM.line), width: i == _current ? 2 : 1),
+                    color: _answers.containsKey(_qs[i].id) ? HM.lime : HM.surface2,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: i == _current ? Colors.white : Colors.transparent, width: 2),
                   ),
                   child: Text('${i + 1}',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: _answers.containsKey(_qs[i].id) ? Colors.white : HM.body)),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: _answers.containsKey(_qs[i].id) ? HM.onLime : HM.body)),
                 ),
               ),
           ]),
@@ -328,12 +389,12 @@ class _ExamRunnerScreenState extends State<ExamRunnerScreen> {
     final ss = (_left.inSeconds % 60).toString().padLeft(2, '0');
 
     Widget timer = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(color: low ? HM.danger : HM.primaryMist, borderRadius: BorderRadius.circular(10)),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: low ? HM.danger : HM.lime, borderRadius: BorderRadius.circular(30)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.timer_outlined, size: 18, color: low ? Colors.white : HM.primary),
+        Icon(Icons.timer_outlined, size: 18, color: low ? Colors.white : HM.onLime),
         const SizedBox(width: 6),
-        Text('$mm:$ss', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: low ? Colors.white : HM.primary, fontFeatures: const [FontFeature.tabularFigures()])),
+        Text('$mm:$ss', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: low ? Colors.white : HM.onLime, fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
     );
     if (low) timer = timer.animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 1, end: 0.75, duration: 500.ms);
@@ -347,6 +408,12 @@ class _ExamRunnerScreenState extends State<ExamRunnerScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: 68,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 14),
+            child: Center(child: RoundIconButton(icon: Icons.close_rounded, size: 46, onTap: () => Navigator.of(context).maybePop())),
+          ),
+          leadingWidth: 64,
           title: Text(widget.exam.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [Padding(padding: const EdgeInsets.only(right: 14), child: timer)],
         ),
@@ -356,20 +423,11 @@ class _ExamRunnerScreenState extends State<ExamRunnerScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                   child: Row(children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(end: answered / qs.length),
-                          duration: const Duration(milliseconds: 400),
-                          builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 6, backgroundColor: HM.primarySoft),
-                        ),
-                      ),
-                    ),
+                    Expanded(child: ProgressLine(value: answered / qs.length, color: HM.lime)),
                     const SizedBox(width: 10),
                     Pressable(
                       onTap: _showGrid,
-                      child: Pill(app.t('answered', {'done': answered, 'total': qs.length}), icon: Icons.grid_view_rounded),
+                      child: Pill(app.t('answered', {'done': answered, 'total': qs.length}), color: HM.ink, icon: Icons.grid_view_rounded),
                     ),
                   ]),
                 ),
@@ -406,8 +464,8 @@ class _ExamRunnerScreenState extends State<ExamRunnerScreen> {
                       Expanded(
                         flex: 2,
                         child: _current < qs.length - 1
-                            ? AppButton(label: app.t('next'), icon: Icons.arrow_forward_rounded, onTap: () => _go(_current + 1))
-                            : AppButton(label: app.t('submit'), icon: Icons.send_rounded, color: HM.success, loading: _submitting, onTap: _confirmSubmit),
+                            ? AppButton(label: app.t('next'), icon: Icons.arrow_forward_rounded, light: true, onTap: () => _go(_current + 1))
+                            : AppButton(label: app.t('submit'), icon: Icons.send_rounded, color: HM.lime, loading: _submitting, onTap: _confirmSubmit),
                       ),
                     ]),
                   ),
@@ -438,8 +496,8 @@ class _QuestionView extends StatelessWidget {
           const Spacer(),
           if (question.marks != 1) Pill('${question.marks} ${app.t('marks')}', color: HM.muted),
         ]),
-        const SizedBox(height: 10),
-        Text(question.text, style: const TextStyle(fontSize: 18, height: 1.45, fontWeight: FontWeight.w600, color: HM.ink, letterSpacing: -0.2)),
+        const SizedBox(height: 12),
+        Text(question.text, style: const TextStyle(fontSize: 23, height: 1.35, fontWeight: FontWeight.w600, color: HM.ink, letterSpacing: -0.5)),
         const SizedBox(height: 20),
         for (var i = 0; i < question.options.length; i++)
           Padding(
@@ -460,7 +518,7 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = HM.primary;
+    const color = HM.lime;
     return Pressable(
       onTap: onTap,
       haptic: false,
@@ -470,32 +528,27 @@ class _OptionTile extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
-          color: selected ? HM.primaryMist : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? color : HM.line, width: selected ? 1.8 : 1),
+          color: selected ? HM.lime : HM.surface,
+          borderRadius: BorderRadius.circular(40),
         ),
         child: Row(children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 32,
-            height: 32,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? color : Colors.white,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: selected ? color : HM.line),
-            ),
+            decoration: BoxDecoration(color: selected ? HM.onLime : HM.surface2, shape: BoxShape.circle),
             child: Text(_optionLetters[index % _optionLetters.length],
-                style: TextStyle(color: selected ? Colors.white : HM.body, fontWeight: FontWeight.w700, fontSize: 14)),
+                style: TextStyle(color: selected ? color : HM.body, fontWeight: FontWeight.w700, fontSize: 15)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(text, style: TextStyle(fontSize: 15.5, height: 1.4, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: HM.ink)),
+            child: Text(text, style: TextStyle(fontSize: 16, height: 1.4, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? HM.onLime : HM.ink)),
           ),
           AnimatedOpacity(
             opacity: selected ? 1 : 0,
             duration: const Duration(milliseconds: 180),
-            child: const Icon(Icons.check_circle_rounded, color: color, size: 20),
+            child: const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.check_circle_rounded, color: HM.onLime, size: 22)),
           ),
         ]),
       ),
@@ -543,13 +596,13 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
       body: Stack(children: [
         // Behind the content, so the falling confetti never hides the score.
         Align(
-          alignment: Alignment.topCenter,
+          alignment: const Alignment(0, -1.3),
           child: ConfettiWidget(
             confettiController: _confetti,
             blastDirectionality: BlastDirectionality.explosive,
             numberOfParticles: 22,
             gravity: 0.25,
-            colors: const [HM.primary, Color(0xFF60A5FA), Color(0xFF93C5FD), HM.sun, Colors.white],
+            colors: const [HM.primary, HM.lime, Color(0xFF93C5FD), Colors.white],
           ),
         ),
         ListView(
@@ -559,22 +612,28 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
             Text(great ? app.t('greatJob') : app.t('goodTry'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text(widget.exam.title, textAlign: TextAlign.center, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 26),
-            Center(child: ScoreRing(percent: _pct, label: '${Fmt.marks(widget.score)}/${Fmt.marks(widget.total)}')),
-            const SizedBox(height: 8),
-            Text(app.t('yourScore'), textAlign: TextAlign.center, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 30),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+              decoration: BoxDecoration(color: HM.surface, borderRadius: BorderRadius.circular(32)),
+              child: Column(children: [
+                Center(child: ScoreRing(percent: _pct, label: '${Fmt.marks(widget.score)}/${Fmt.marks(widget.total)}')),
+                const SizedBox(height: 14),
+                Text(app.t('yourScore'), textAlign: TextAlign.center, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500)),
+              ]),
+            ),
+            const SizedBox(height: 24),
             AppButton(
               label: app.t('seeAnswers'),
               icon: Icons.fact_check_rounded,
+              color: HM.lime,
               onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => ExamReviewScreen(exam: widget.exam))),
             ),
             const SizedBox(height: 12),
             AppButton(
               label: app.t('leaderboard'),
               icon: Icons.leaderboard_rounded,
-              color: HM.ink,
-              outlined: true,
+              light: true,
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(exam: widget.exam))),
             ),
           ].staggered(stepMs: 80),
@@ -593,7 +652,7 @@ class ScoreRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = percent >= 75 ? HM.success : (percent >= 50 ? HM.primary : (percent >= 35 ? HM.orange : HM.danger));
+    final color = percent >= 75 ? HM.lime : (percent >= 50 ? HM.primary : (percent >= 35 ? HM.orange : HM.danger));
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: percent / 100),
       duration: const Duration(milliseconds: 1400),
@@ -605,7 +664,7 @@ class ScoreRing extends StatelessWidget {
           SizedBox(
             width: size,
             height: size,
-            child: CircularProgressIndicator(value: v, strokeWidth: 12, strokeCap: StrokeCap.round, color: color, backgroundColor: color.withValues(alpha: 0.12)),
+            child: CircularProgressIndicator(value: v, strokeWidth: 14, strokeCap: StrokeCap.round, color: color, backgroundColor: HM.surface2),
           ),
           Column(mainAxisSize: MainAxisSize.min, children: [
             Text('${(v * 100).round()}%', style: TextStyle(fontSize: size * 0.21, fontWeight: FontWeight.w700, color: HM.ink, letterSpacing: -1)),
@@ -631,10 +690,13 @@ class ExamReviewScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(exam.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          IconButton(
-            tooltip: app.t('leaderboard'),
-            icon: const Icon(Icons.leaderboard_rounded),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(exam: exam))),
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: RoundIconButton(
+              icon: Icons.leaderboard_rounded,
+              size: 46,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LeaderboardScreen(exam: exam))),
+            ),
           ),
         ],
       ),
@@ -656,13 +718,13 @@ class ExamReviewScreen extends StatelessWidget {
                 if (!showAnswers && r.answersFrom != null) ...[
                   const SizedBox(height: 14),
                   AppCard(
-                    color: HM.primaryMist,
+                    color: HM.primarySoft,
                     child: Row(children: [
-                      const Icon(Icons.lock_clock_outlined, color: HM.primary, size: 20),
+                      const Icon(Icons.lock_clock_outlined, color: Color(0xFF8DB2FF), size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(app.t('answersLater', {'date': fmt.dateTime(r.answersFrom!.toLocal())}),
-                            style: const TextStyle(fontWeight: FontWeight.w500, color: HM.primaryDeep)),
+                            style: const TextStyle(fontWeight: FontWeight.w500, color: HM.ink)),
                       ),
                     ]),
                   ),
@@ -690,7 +752,8 @@ class _ReviewCard extends StatelessWidget {
     final app = context.app;
     final status = !showAnswers ? null : (q.yours == null ? HM.muted : (q.right ? HM.success : HM.danger));
     return AppCard(
-      border: status,
+      radius: 28,
+      padding: const EdgeInsets.all(20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Pill('$n', color: status ?? HM.primary),
@@ -699,7 +762,7 @@ class _ReviewCard extends StatelessWidget {
             Icon(q.yours == null ? Icons.remove_circle_outline_rounded : (q.right ? Icons.check_circle_rounded : Icons.cancel_rounded), color: status, size: 22),
         ]),
         const SizedBox(height: 8),
-        Text(q.text, style: const TextStyle(fontSize: 15.5, height: 1.45, fontWeight: FontWeight.w600, color: HM.ink)),
+        Text(q.text, style: const TextStyle(fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: HM.ink, letterSpacing: -0.3)),
         const SizedBox(height: 10),
         for (var i = 0; i < q.options.length; i++) _reviewOption(i, app),
         if (q.yours == null)
@@ -709,7 +772,7 @@ class _ReviewCard extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: HM.warningSoft.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: HM.warningSoft, borderRadius: BorderRadius.circular(20)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.lightbulb_outline_rounded, size: 18, color: HM.warning),
               const SizedBox(width: 8),
@@ -731,11 +794,11 @@ class _ReviewCard extends StatelessWidget {
     final color = isCorrect ? HM.success : (wrongMine ? HM.danger : (isMine ? HM.primary : HM.muted));
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: (isCorrect || isMine) ? color.withValues(alpha: 0.07) : HM.bg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: (isCorrect || isMine) ? color.withValues(alpha: 0.6) : Colors.transparent, width: 1.4),
+        color: (isCorrect || isMine) ? color.withValues(alpha: 0.14) : HM.surface2,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: (isCorrect || isMine) ? color.withValues(alpha: 0.7) : Colors.transparent, width: 1.4),
       ),
       child: Row(children: [
         Text(_optionLetters[i % _optionLetters.length], style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 14)),
@@ -768,7 +831,7 @@ class LeaderboardScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 40),
               children: [
-                Text(exam.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+                Text(exam.title, style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 16),
                 for (final r in rows) Padding(padding: const EdgeInsets.only(bottom: 10), child: _LeaderTile(row: r)),
               ].staggered(stepMs: 35),
@@ -786,35 +849,44 @@ class _LeaderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final medal = switch (row.rank) { 1 => const Color(0xFFEAB308), 2 => const Color(0xFF94A3B8), 3 => const Color(0xFFB45309), _ => null };
+    final medal = switch (row.rank) { 1 => HM.lime, 2 => const Color(0xFFE4E4E7), 3 => HM.orange, _ => null };
     final pct = row.total <= 0 ? 0 : (row.score / row.total * 100).round();
+    final fg = row.isMe ? HM.onLime : HM.ink;
+    final sub = row.isMe ? HM.onLime.withValues(alpha: 0.6) : HM.muted;
     return AppCard(
-      color: row.isMe ? HM.primaryMist : Colors.white,
-      border: row.isMe ? HM.primary : null,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      color: row.isMe ? HM.lime : HM.surface,
+      radius: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(children: [
         SizedBox(
-          width: 44,
+          width: 50,
           child: medal != null
               ? Container(
-                  width: 30,
-                  height: 30,
+                  width: 38,
+                  height: 38,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: medal.withValues(alpha: 0.15), shape: BoxShape.circle),
-                  child: Text('${row.rank}', style: TextStyle(fontWeight: FontWeight.w700, color: medal, fontSize: 14)),
+                  decoration: BoxDecoration(color: medal, shape: BoxShape.circle),
+                  child: Text('${row.rank}', style: const TextStyle(fontWeight: FontWeight.w800, color: HM.onLime, fontSize: 15)),
                 )
-              : Text('#${row.rank}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: HM.muted)),
+              : Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: row.isMe ? HM.onLime : HM.surface2, shape: BoxShape.circle),
+                  child: Text('${row.rank}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: row.isMe ? HM.lime : HM.body)),
+                ),
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(row.isMe ? '${row.name} (${context.t('you')})' : row.name,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-            if ((row.town ?? '').isNotEmpty) Text(row.town!, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500, fontSize: 13)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5, color: fg)),
+            if ((row.town ?? '').isNotEmpty) Text(row.town!, style: TextStyle(color: sub, fontWeight: FontWeight.w500, fontSize: 13)),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('${Fmt.marks(row.score)}/${Fmt.marks(row.total)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          Text('${math.max(0, pct)}%', style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500, fontSize: 13)),
+          Text('${Fmt.marks(row.score)}/${Fmt.marks(row.total)}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: fg)),
+          Text('${math.max(0, pct)}%', style: TextStyle(color: sub, fontWeight: FontWeight.w500, fontSize: 13)),
+          const SizedBox(width: 4),
         ]),
       ]),
     );

@@ -1,65 +1,85 @@
 import 'package:material_ui/material_ui.dart';
 
-/// HM Maths brand colours. Primary is #2563eb.
+/// HM Maths colours: a near-black app with #2563eb as the main colour and lime as the one bright highlight.
 class HM {
   HM._();
+  // Brand
   static const Color primary = Color(0xFF2563EB);
   static const Color primaryDark = Color(0xFF1D4ED8);
   static const Color primaryDeep = Color(0xFF1E3A8A);
-  static const Color primarySoft = Color(0xFFDBEAFE);
-  static const Color primaryMist = Color(0xFFEFF6FF);
-  static const Color bg = Color(0xFFF6F7F9);
-  static const Color surface = Colors.white;
-  static const Color line = Color(0xFFE5E7EB);
-  static const Color ink = Color(0xFF0B1220);
-  static const Color body = Color(0xFF334155);
-  static const Color muted = Color(0xFF64748B);
-  static const Color subtle = Color(0xFF94A3B8);
-  static const Color success = Color(0xFF16A34A);
-  static const Color successSoft = Color(0xFFDCFCE7);
-  static const Color warning = Color(0xFFD97706);
-  static const Color warningSoft = Color(0xFFFEF3C7);
-  static const Color danger = Color(0xFFDC2626);
-  static const Color dangerSoft = Color(0xFFFEE2E2);
-  static const Color sun = Color(0xFFEAB308);
-  static const Color pink = Color(0xFFDB2777);
-  static const Color violet = Color(0xFF7C3AED);
-  static const Color teal = Color(0xFF0D9488);
-  static const Color orange = Color(0xFFEA580C);
+  static const Color primarySoft = Color(0xFF1A2A52); // blue tint on dark
+  static const Color primaryMist = Color(0xFF121B33);
+  static const Color lime = Color(0xFFD4F35A);
+  static const Color onLime = Color(0xFF0D0D0F);
+
+  // Dark surfaces
+  static const Color bg = Color(0xFF0D0D0F);
+  static const Color surface = Color(0xFF1A1A1D);
+  static const Color surface2 = Color(0xFF25252A);
+  static const Color line = Color(0xFF2C2C31);
+
+  // Light surfaces (headers of detail screens, the sign-in top)
+  static const Color paper = Color(0xFFF4F4F5);
+  static const Color paperInk = Color(0xFF0D0D0F);
+  static const Color paperMuted = Color(0xFF6B6B73);
+
+  // Text on dark
+  static const Color ink = Color(0xFFF5F5F7);
+  static const Color body = Color(0xFFCFCFD5);
+  static const Color muted = Color(0xFF8E8E97);
+  static const Color subtle = Color(0xFF5F5F68);
+
+  // Status
+  static const Color success = Color(0xFF34D399);
+  static const Color successSoft = Color(0xFF0F2E22);
+  static const Color warning = Color(0xFFFBBF24);
+  static const Color warningSoft = Color(0xFF33290E);
+  static const Color danger = Color(0xFFF87171);
+  static const Color dangerSoft = Color(0xFF3A1717);
+  static const Color sun = Color(0xFFFACC15);
+  static const Color pink = Color(0xFFF472B6);
+  static const Color violet = Color(0xFFA78BFA);
+  static const Color teal = Color(0xFF2DD4BF);
+  static const Color orange = Color(0xFFFB923C);
 
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B82F6), primary, Color(0xFF1E40AF)],
+    colors: [Color(0xFF2F6BF0), primary, Color(0xFF1C47C9)],
   );
 
-  static const double radius = 18;
+  static const double radius = 24;
+  static const double radiusLg = 30;
 
-  /// A light, neutral elevation for cards.
-  static List<BoxShadow> softShadow([Color c = const Color(0xFF0F172A)]) => [
-        BoxShadow(color: c.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
-        BoxShadow(color: c.withValues(alpha: 0.03), blurRadius: 2, offset: const Offset(0, 1)),
-      ];
+  /// Cards sit flat on the dark background.
+  static List<BoxShadow> softShadow([Color c = Colors.black]) => const [];
 
-  /// A coloured glow under primary buttons.
-  static List<BoxShadow> glow(Color c) => [BoxShadow(color: c.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8))];
+  /// A coloured glow under the main buttons.
+  static List<BoxShadow> glow(Color c) => [BoxShadow(color: c.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))];
 }
 
 ThemeData buildTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: HM.primary, primary: HM.primary, surface: HM.surface);
+  final scheme = ColorScheme.fromSeed(
+    seedColor: HM.primary,
+    brightness: Brightness.dark,
+    primary: HM.primary,
+    surface: HM.surface,
+    onSurface: HM.ink,
+  );
   final base = ThemeData(useMaterial3: true, colorScheme: scheme, scaffoldBackgroundColor: HM.bg, fontFamily: 'Inter');
   final text = base.textTheme.apply(bodyColor: HM.ink, displayColor: HM.ink, fontFamily: 'Inter');
   return base.copyWith(
     textTheme: text.copyWith(
-      displaySmall: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.2),
-      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.8, fontSize: 26),
-      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5, fontSize: 22),
-      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3, fontSize: 18),
-      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.1),
-      bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, height: 1.45, color: HM.body),
-      bodyMedium: text.bodyMedium?.copyWith(fontSize: 14.5, height: 1.45, color: HM.body),
+      displaySmall: text.displaySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -1.2, height: 1.1),
+      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.9, fontSize: 28),
+      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.6, fontSize: 23),
+      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4, fontSize: 20),
+      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
+      bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, height: 1.5, color: HM.body),
+      bodyMedium: text.bodyMedium?.copyWith(fontSize: 14.5, height: 1.5, color: HM.body),
       labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
     ),
+    iconTheme: const IconThemeData(color: HM.ink),
     dividerTheme: const DividerThemeData(color: HM.line, thickness: 1, space: 1),
     appBarTheme: const AppBarTheme(
       backgroundColor: HM.bg,
@@ -67,41 +87,46 @@ ThemeData buildTheme() {
       foregroundColor: HM.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false,
-      titleTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700, color: HM.ink, letterSpacing: -0.3),
+      centerTitle: true,
+      titleTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 19, fontWeight: FontWeight.w700, color: HM.ink, letterSpacing: -0.4),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: HM.line)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: HM.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: HM.primary, width: 1.6)),
+      fillColor: HM.surface2,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 19),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: HM.primary, width: 1.6)),
+      hintStyle: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500),
       labelStyle: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500),
+      floatingLabelStyle: const TextStyle(color: HM.ink, fontWeight: FontWeight.w600),
       prefixIconColor: HM.muted,
       suffixIconColor: HM.muted,
     ),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: HM.lime, selectionHandleColor: HM.lime),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      backgroundColor: HM.ink,
-      contentTextStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      backgroundColor: HM.paper,
+      contentTextStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: HM.paperInk),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: HM.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      dragHandleColor: HM.subtle,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: HM.surface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: HM.primary, linearTrackColor: HM.primarySoft),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: HM.ink)),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: HM.lime, linearTrackColor: HM.surface2),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(backgroundColor: HM.bg),
+      TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(backgroundColor: HM.bg),
     }),
   );
 }

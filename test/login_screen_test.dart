@@ -20,10 +20,14 @@ void main() {
     // Sinhala by default, like the website.
     expect(find.text(kTestT('si', 'login')), findsOneWidget);
 
+    await tester.ensureVisible(find.text(kTestT('si', 'login')));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text(kTestT('si', 'login')));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(kTestT('si', 'fillBoth')), findsOneWidget);
 
+    await tester.ensureVisible(find.text('EN'));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('EN'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Welcome back'), findsOneWidget);

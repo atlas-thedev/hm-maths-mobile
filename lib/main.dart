@@ -12,9 +12,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.white,
-    systemNavigationBarIconBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: HM.bg,
+    systemNavigationBarIconBrightness: Brightness.light,
   ));
   final state = AppState();
   runApp(HmMathsApp(state: state));
@@ -80,10 +80,11 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: HM.bg,
       body: Container(
-        decoration: const BoxDecoration(gradient: HM.heroGradient),
+        color: HM.bg,
         child: Stack(children: [
-          const Positioned.fill(child: GlowBackdrop(dark: true)),
+          const Positioned(right: -60, top: 80, child: MathArt(size: 260)),
           Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const AppLogo(size: 84)
@@ -96,7 +97,7 @@ class SplashScreen extends StatelessWidget {
                   .fadeIn(delay: 200.ms, duration: 400.ms)
                   .slideY(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
               const SizedBox(height: 30),
-              const LoadingDots(color: Colors.white).animate().fadeIn(delay: 450.ms),
+              const LoadingDots().animate().fadeIn(delay: 450.ms),
             ]),
           ),
         ]),

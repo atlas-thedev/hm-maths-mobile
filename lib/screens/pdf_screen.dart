@@ -85,7 +85,7 @@ class _PdfScreenState extends State<PdfScreen> {
                   ]),
                 )
               : Container(
-                  color: HM.primaryMist,
+                  color: HM.bg,
                   child: PdfViewPinch(
                     controller: _ctrl!,
                     onDocumentLoaded: (doc) => setState(() => _total = doc.pagesCount),

@@ -35,26 +35,26 @@ class _TestsScreenState extends State<TestsScreen> with SingleTickerProviderStat
       bottom: false,
       child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
           child: Align(alignment: Alignment.centerLeft, child: Text(app.t('tests'), style: Theme.of(context).textTheme.headlineMedium)),
         ),
         Container(
-          margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: const Color(0xFFEDEFF3), borderRadius: BorderRadius.circular(14)),
+          margin: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(color: HM.surface, borderRadius: BorderRadius.circular(40)),
           child: TabBar(
             controller: _tabs,
             dividerColor: Colors.transparent,
             indicatorSize: TabBarIndicatorSize.tab,
-            indicator: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), boxShadow: HM.softShadow()),
-            labelColor: HM.ink,
+            indicator: BoxDecoration(color: HM.lime, borderRadius: BorderRadius.circular(40)),
+            labelColor: HM.onLime,
             unselectedLabelColor: HM.muted,
-            labelStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 14),
+            labelStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 15),
             splashFactory: NoSplash.splashFactory,
             overlayColor: const WidgetStatePropertyAll(Colors.transparent),
             tabs: [
-              Tab(height: 38, text: app.t('exams')),
-              Tab(height: 38, text: app.t('papers')),
+              Tab(height: 46, text: app.t('exams')),
+              Tab(height: 46, text: app.t('papers')),
             ],
           ),
         ),
@@ -79,7 +79,7 @@ class _ExamsTab extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: reload,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
             children: [
               for (final e in exams) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ExamCard(item: e, onChanged: reload)),
             ].staggered(),
@@ -110,19 +110,29 @@ class _ExamCard extends StatelessWidget {
                     ? (app.t('closed'), HM.danger)
                     : (app.t('openNow'), HM.primary);
     final sub = item.submission;
+    Future<void> open() async {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamIntroScreen(item: item)));
+      await onChanged();
+    }
+
     return AppCard(
-      onTap: () async {
-        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamIntroScreen(item: item)));
-        await onChanged();
-      },
-      child: Row(children: [
-        IconBadge(icon: item.finished ? Icons.task_alt_rounded : (e.isMcq ? Icons.quiz_outlined : Icons.edit_note_rounded), color: color),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(e.title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: HM.ink, letterSpacing: -0.2)),
-            if ((e.classTitle ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(e.classTitle!, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500, fontSize: 13))),
-            const SizedBox(height: 8),
+      radius: 30,
+      padding: const EdgeInsets.all(20),
+      onTap: open,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          IconBadge(icon: item.finished ? Icons.task_alt_rounded : (e.isMcq ? Icons.quiz_outlined : Icons.edit_note_rounded), color: color, solid: !item.finished && !e.notOpenYet && !e.isClosed),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text((e.classTitle ?? '').isNotEmpty ? e.classTitle! : app.t('exams'),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: HM.muted, fontWeight: FontWeight.w500, fontSize: 13.5)),
+          ),
+          RoundIconButton(icon: Icons.arrow_outward_rounded, onTap: open, size: 42),
+        ]),
+        const SizedBox(height: 14),
+        Text(e.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: HM.ink, letterSpacing: -0.5, height: 1.2)),
+        const SizedBox(height: 12),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 6, runSpacing: 6, children: [
               Pill(label, color: color),
               if (e.isMcq && e.totalQuestions > 0) Pill(app.t('questions', {'n': e.totalQuestions}), color: HM.violet),
@@ -131,9 +141,7 @@ class _ExamCard extends StatelessWidget {
               if (item.finished && sub?.score != null && (sub?.totalMarks ?? 0) > 0)
                 Pill('${Fmt.marks(sub!.score!)}/${Fmt.marks(sub.totalMarks!)}', color: HM.success, icon: Icons.star_rounded),
             ]),
-          ]),
-        ),
-        const Icon(Icons.chevron_right_rounded, color: HM.subtle, size: 24),
+        ]),
       ]),
     );
   }
@@ -163,7 +171,7 @@ class _PapersTab extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: reload,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
             children: [
               if (data.stats != null && data.stats!.papers > 0) _StatsCard(stats: data.stats!),
               if (data.papers.isEmpty) ...[const SizedBox(height: 40), EmptyState(icon: Icons.description_outlined, text: app.t('noPapers'))],
@@ -187,19 +195,19 @@ class _StatsCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(value, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+            Text(value, style: const TextStyle(color: HM.onLime, fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
             const SizedBox(height: 2),
               Text(label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500)),
+                  style: TextStyle(color: HM.onLime.withValues(alpha: 0.6), fontSize: 12, fontWeight: FontWeight.w600)),
             ]),
           ),
         );
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(gradient: HM.heroGradient, borderRadius: BorderRadius.circular(20), boxShadow: HM.glow(HM.primary)),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(color: HM.lime, borderRadius: BorderRadius.circular(30)),
       child: Column(children: [
         Row(children: [
           stat('${stats.papers}', app.t('papersDone')),
@@ -211,9 +219,9 @@ class _StatsCard extends StatelessWidget {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: HM.onLime, borderRadius: BorderRadius.circular(30)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.emoji_events_outlined, color: Colors.white, size: 17),
+              const Icon(Icons.emoji_events_outlined, color: HM.lime, size: 17),
               const SizedBox(width: 6),
               Text(app.t('islandRank', {'rank': stats.lastRank, 'n': stats.lastEntrants}),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
@@ -238,13 +246,15 @@ class _PaperCard extends StatelessWidget {
     void open(String title, String path) =>
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => PdfScreen(title: title, bucket: 'papers', path: path)));
     return AppCard(
+      radius: 30,
+      padding: const EdgeInsets.all(18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           _DateTile(date: p.paperDate),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: HM.ink, letterSpacing: -0.2)),
+              Text(p.title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600, color: HM.ink, letterSpacing: -0.3)),
               const SizedBox(height: 4),
               Text(
                 p.myMarks == null ? app.t('notSat') : '${app.t('marks')}: ${Fmt.marks(p.myMarks!)}/${Fmt.marks(p.totalMarks)}',
@@ -253,19 +263,11 @@ class _PaperCard extends StatelessWidget {
             ]),
           ),
           if (pct != null)
-            Text('$pct%', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color, letterSpacing: -0.5)),
+            Text('$pct%', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: color, letterSpacing: -0.8)),
         ]),
         if (pct != null) ...[
           const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: pct / 100),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
-              builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 6, color: color, backgroundColor: color.withValues(alpha: 0.12)),
-            ),
-          ),
+          ProgressLine(value: pct / 100, color: color),
         ],
         if ((p.myRemark ?? '').isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -283,7 +285,7 @@ class _PaperCard extends StatelessWidget {
                   ? Pill(app.t('locked'), color: HM.muted, icon: Icons.lock_rounded)
                   : _SmallAction(icon: Icons.description_rounded, label: app.t('paperPdf'), onTap: () => open(p.title, p.paperPath!)),
             if ((p.answersPath ?? '').isNotEmpty && p.answersVisible)
-              _SmallAction(icon: Icons.fact_check_rounded, label: app.t('answersPdf'), color: HM.success, onTap: () => open('${p.title} · ${app.t('answersPdf')}', p.answersPath!)),
+              _SmallAction(icon: Icons.fact_check_rounded, label: app.t('answersPdf'), color: HM.lime, onTap: () => open('${p.title} · ${app.t('answersPdf')}', p.answersPath!)),
           ]),
         ],
       ]),
@@ -300,20 +302,21 @@ class _DateTile extends StatelessWidget {
     final d = date;
     final months = context.t('months').split(',');
     return Container(
-      width: 50,
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: BoxDecoration(color: HM.primaryMist, borderRadius: BorderRadius.circular(12), border: Border.all(color: HM.primarySoft)),
-      child: Column(children: [
-        Text(d == null ? '–' : '${d.day}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: HM.primaryDeep, height: 1.1)),
+      width: 54,
+      height: 54,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: HM.surface2, shape: BoxShape.circle),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(d == null ? '–' : '${d.day}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: HM.ink, height: 1.05)),
         Text(d == null ? '' : months[d.month - 1].characters.take(3).toString(),
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: HM.primary)),
+            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: HM.muted)),
       ]),
     );
   }
 }
 
 class _SmallAction extends StatelessWidget {
-  const _SmallAction({required this.icon, required this.label, required this.onTap, this.color = HM.primary});
+  const _SmallAction({required this.icon, required this.label, required this.onTap, this.color = Colors.white});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -324,12 +327,12 @@ class _SmallAction extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(30)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: color, size: 18),
+          Icon(icon, color: HM.onLime, size: 18),
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13.5)),
+          Text(label, style: const TextStyle(color: HM.onLime, fontWeight: FontWeight.w600, fontSize: 13.5)),
         ]),
       ),
     ).animate().fadeIn(duration: 250.ms);

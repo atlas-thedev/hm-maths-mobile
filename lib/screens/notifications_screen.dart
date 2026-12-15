@@ -42,6 +42,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     final repo = LmsRepository(app.api);
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 68,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14),
+          child: Center(child: RoundIconButton(icon: Icons.arrow_back_ios_new_rounded, size: 46, onTap: () => Navigator.of(context).maybePop())),
+        ),
         title: Text(app.t('notifications')),
         actions: [
           AnimatedBuilder(
@@ -51,28 +57,28 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
               duration: const Duration(milliseconds: 200),
               child: IgnorePointer(
                 ignoring: _tabs.index != 0,
-                child: TextButton(onPressed: _markAll, child: Text(app.t('markAllRead'))),
+                child: TextButton(onPressed: _markAll, child: Text(app.t('markAllRead'), style: const TextStyle(color: HM.lime, fontWeight: FontWeight.w600))),
               ),
             ),
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(52),
+          preferredSize: const Size.fromHeight(64),
           child: Container(
             margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: const Color(0xFFEDEFF3), borderRadius: BorderRadius.circular(14)),
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(color: HM.surface, borderRadius: BorderRadius.circular(40)),
             child: TabBar(
               controller: _tabs,
               dividerColor: Colors.transparent,
               indicatorSize: TabBarIndicatorSize.tab,
-              indicator: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), boxShadow: HM.softShadow()),
-              labelColor: HM.ink,
+              indicator: BoxDecoration(color: HM.lime, borderRadius: BorderRadius.circular(40)),
+              labelColor: HM.onLime,
               unselectedLabelColor: HM.muted,
               labelStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 14),
               splashFactory: NoSplash.splashFactory,
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              tabs: [Tab(height: 36, text: app.t('notifications')), Tab(height: 36, text: app.t('notices'))],
+              tabs: [Tab(height: 46, text: app.t('notifications')), Tab(height: 46, text: app.t('notices'))],
             ),
           ),
         ),
@@ -123,15 +129,15 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final unread = n.readAt == null;
     return AppCard(
-      color: unread ? HM.primaryMist : Colors.white,
-      border: unread ? HM.primarySoft : null,
+      color: HM.surface,
+      radius: 28,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        IconBadge(icon: _icon, color: unread ? HM.primary : HM.muted, size: 40),
+        IconBadge(icon: _icon, color: unread ? HM.primary : HM.muted, size: 46, solid: unread),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if ((n.title ?? '').isNotEmpty)
-              Text(n.title!, style: TextStyle(fontSize: 15, fontWeight: unread ? FontWeight.w700 : FontWeight.w600, color: HM.ink)),
+              Text(n.title!, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: unread ? HM.ink : HM.body, letterSpacing: -0.2)),
             if ((n.body ?? '').isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
@@ -145,7 +151,7 @@ class _NotificationTile extends StatelessWidget {
           ]),
         ),
         if (unread)
-          Container(width: 8, height: 8, margin: const EdgeInsets.only(top: 6, left: 6), decoration: const BoxDecoration(color: HM.primary, shape: BoxShape.circle)),
+          Container(width: 8, height: 8, margin: const EdgeInsets.only(top: 6, left: 6), decoration: const BoxDecoration(color: HM.lime, shape: BoxShape.circle)),
       ]),
     );
   }

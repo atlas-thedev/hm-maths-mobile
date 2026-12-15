@@ -37,6 +37,7 @@ class _HomeShellState extends State<HomeShell> {
       const ProfileScreen(),
     ];
     return Scaffold(
+      extendBody: true,
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 320),
         switchInCurve: Curves.easeOutCubic,
@@ -60,6 +61,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
+/// Floating pill at the bottom. The active tab sits in a white circle.
 class _NavBar extends StatelessWidget {
   const _NavBar({required this.index, required this.onTap, required this.items});
   final int index;
@@ -68,62 +70,52 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: HM.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      if (i != index) HapticFeedback.selectionClick();
-                      onTap(i);
-                    },
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                        width: i == index ? 60 : 44,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: i == index ? HM.primarySoft : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        alignment: Alignment.center,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Icon(
-                            i == index ? items[i].active : items[i].icon,
-                            key: ValueKey(i == index),
-                            size: 23,
-                            color: i == index ? HM.primary : HM.muted,
-                          ),
-                        ),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 14),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            color: const Color(0xF22A2A2F),
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 30, offset: const Offset(0, 12))],
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < items.length; i++)
+              Semantics(
+                button: true,
+                selected: i == index,
+                label: items[i].label,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (i != index) HapticFeedback.selectionClick();
+                    onTap(i);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    width: 58,
+                    height: 58,
+                    margin: EdgeInsets.only(right: i == items.length - 1 ? 0 : 6),
+                    decoration: BoxDecoration(color: i == index ? Colors.white : Colors.transparent, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Icon(
+                        i == index ? items[i].active : items[i].icon,
+                        key: ValueKey(i == index),
+                        size: 25,
+                        color: i == index ? HM.paperInk : HM.ink.withValues(alpha: 0.85),
                       ),
-                      const SizedBox(height: 4),
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 200),
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
-                          color: i == index ? HM.primary : HM.muted,
-                        ),
-                        child: Text(items[i].label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      ),
-                    ]),
+                    ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ]),
         ),
       ),
     );
